@@ -1,0 +1,17 @@
+# Meesho Proxy List - Indian Residential Proxies
+# Format: username:password@host:port or host:port
+#
+# IMPORTANT: This file must contain INDIAN residential proxies for best results
+# Recommended providers:
+# - BrightData (brightdata.com)
+# - Oxylabs (oxylabs.io)
+# - Smartproxy (smartproxy.com)
+# - GeoSurf (geosurf.com)
+#
+# Example formats:
+# username:password@in-proxy1.provider.com:8000
+# username:password@in-proxy2.provider.com:8000
+# 103.152.112.45:8080
+#
+# Add your proxies below (one per line):
+

@@ -1,0 +1,30 @@
+# Core Dependencies
+requests==2.31.0
+playwright==1.40.0
+beautifulsoup4==4.12.2
+lxml==4.9.3
+
+# Distributed Processing
+celery==5.3.4
+redis==5.0.1
+
+# Database
+psycopg2-binary==2.9.9
+pymysql==1.1.0
+sqlalchemy==2.0.23
+
+# Monitoring & Dashboard
+flask==3.0.0
+flask-cors==4.0.0
+
+# Utilities
+python-dotenv==1.0.0
+fake-useragent==1.4.0
+tenacity==8.2.3
+
+# Stealth & Anti-Detection
+# playwright-stealth==1.0.6  # Not strictly needed, playwright has stealth built-in
+# undetected-chromedriver==3.5.4  # Not needed for Playwright
+
+# Data Processing
+pandas==2.1.4

@@ -1,0 +1,202 @@
+version: '3.8'
+
+# ============================================
+# Docker Swarm Configuration
+# Simple orchestration without Kubernetes
+# ============================================
+# Deploy with: docker stack deploy -c docker-compose.swarm.yml meesho
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-meesho_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meesho_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-meesho_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - meesho-network
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-meesho_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory ${REDIS_MAXMEMORY:-2gb}
+      --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    networks:
+      - meesho-network
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  monitor:
+    image: meesho-scraper:latest
+    command: python monitor.py
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+    ports:
+      - target: 5000
+        published: 5000
+        mode: host
+    networks:
+      - meesho-network
+    volumes:
+      - type: bind
+        source: ./logs
+        target: /app/logs
+      - type: bind
+        source: ./data
+        target: /app/data
+      - type: bind
+        source: ./categories.json
+        target: /app/categories.json
+        read_only: true
+      - type: bind
+        source: ./indian_proxies.txt
+        target: /app/indian_proxies.txt
+        read_only: true
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
+
+  worker:
+    image: meesho-scraper:latest
+    command: celery -A celery_worker worker --loglevel=info --concurrency=10 --max-tasks-per-child=50
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - CELERY_WORKER_CONCURRENCY=${CELERY_WORKER_CONCURRENCY:-10}
+    networks:
+      - meesho-network
+    volumes:
+      - type: bind
+        source: ./logs
+        target: /app/logs
+      - type: bind
+        source: ./data
+        target: /app/data
+      - type: bind
+        source: ./categories.json
+        target: /app/categories.json
+        read_only: true
+      - type: bind
+        source: ./indian_proxies.txt
+        target: /app/indian_proxies.txt
+        read_only: true
+      - type: bind
+        source: ./auth_data.json
+        target: /app/auth_data.json
+    deploy:
+      replicas: 5  # Scale workers across the swarm
+      update_config:
+        parallelism: 2
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+
+  beat:
+    image: meesho-scraper:latest
+    command: celery -A celery_worker beat --loglevel=info
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+    networks:
+      - meesho-network
+    volumes:
+      - type: bind
+        source: ./logs
+        target: /app/logs
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+
+  flower:
+    image: meesho-scraper:latest
+    command: celery -A celery_worker flower --port=5555 --basic_auth=${FLOWER_USER:-admin}:${FLOWER_PASSWORD:-admin}
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - REDIS_URL=${REDIS_URL}
+    ports:
+      - target: 5555
+        published: 5555
+        mode: host
+    networks:
+      - meesho-network
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  meesho-network:
+    driver: overlay
+    attachable: true

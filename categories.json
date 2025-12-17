@@ -1,0 +1,122 @@
+[
+  {
+    "id": "3s0",
+    "name": "Sarees",
+    "priority": 1,
+    "enabled": true
+  },
+  {
+    "id": "ku8",
+    "name": "Kurtis",
+    "priority": 1,
+    "enabled": true
+  },
+  {
+    "id": "dress",
+    "name": "Dresses",
+    "priority": 1,
+    "enabled": true
+  },
+  {
+    "id": "tops",
+    "name": "Tops",
+    "priority": 1,
+    "enabled": true
+  },
+  {
+    "id": "tshirts",
+    "name": "T-Shirts",
+    "priority": 2,
+    "enabled": true
+  },
+  {
+    "id": "shirts",
+    "name": "Shirts",
+    "priority": 2,
+    "enabled": true
+  },
+  {
+    "id": "jeans",
+    "name": "Jeans",
+    "priority": 2,
+    "enabled": true
+  },
+  {
+    "id": "leggings",
+    "name": "Leggings",
+    "priority": 2,
+    "enabled": true
+  },
+  {
+    "id": "suits",
+    "name": "Suits & Dress Materials",
+    "priority": 1,
+    "enabled": true
+  },
+  {
+    "id": "jewelry",
+    "name": "Jewelry",
+    "priority": 3,
+    "enabled": true
+  },
+  {
+    "id": "footwear",
+    "name": "Footwear",
+    "priority": 2,
+    "enabled": true
+  },
+  {
+    "id": "bags",
+    "name": "Bags",
+    "priority": 3,
+    "enabled": true
+  },
+  {
+    "id": "home-decor",
+    "name": "Home Decor",
+    "priority": 3,
+    "enabled": true
+  },
+  {
+    "id": "kitchen",
+    "name": "Kitchen & Dining",
+    "priority": 3,
+    "enabled": true
+  },
+  {
+    "id": "electronics",
+    "name": "Electronics",
+    "priority": 4,
+    "enabled": true
+  },
+  {
+    "id": "beauty",
+    "name": "Beauty & Personal Care",
+    "priority": 3,
+    "enabled": true
+  },
+  {
+    "id": "kids-wear",
+    "name": "Kids Wear",
+    "priority": 2,
+    "enabled": true
+  },
+  {
+    "id": "toys",
+    "name": "Toys & Games",
+    "priority": 4,
+    "enabled": true
+  },
+  {
+    "id": "sports",
+    "name": "Sports & Fitness",
+    "priority": 4,
+    "enabled": true
+  },
+  {
+    "id": "books",
+    "name": "Books & Stationery",
+    "priority": 5,
+    "enabled": false
+  }
+]
